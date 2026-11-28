@@ -230,9 +230,11 @@ footer {
     min-height: 44px;
     padding: 0 4px;
 }
+
 header > div:last-child a {
     display: inline-flex;
 }
+
 header button {
     min-height: 44px;
 }
