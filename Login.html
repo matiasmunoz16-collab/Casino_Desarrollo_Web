@@ -22,9 +22,9 @@
 <body>
     <div x-data="usuarioController">
         <div x-data="{ vistaLogin: true }">
-            <form id="cuenta" @submit.prevent="vistaLogin ? iniciarSesion() : registrarse()" x-cloak> 
+            <form id="cuenta" @submit.prevent="enviarFormulario()" x-cloak>
                 
-                <h1 x-text="vistaLogin ? 'Iniciar Sesión' : 'Crear Cuenta'"></h1>
+                <h1 x-text="tituloFormulario()"></h1>
 
                 <p class="error" style="color: red; text-align: center; font-weight: bold; margin-bottom:10px;" x-text="errorGeneral"></p>
 
@@ -62,10 +62,10 @@
                     </div>
                 </div>
 
-                <button type="submit" class="btn-ingresar" x-text="vistaLogin ? 'Ingresar' : 'Crear Cuenta'"></button>
+                <button type="submit" class="btn-ingresar" x-text="textoBoton()"></button>
 
-                <p class="cambiar-vista" x-show="vistaLogin" @click="vistaLogin = false; errorGeneral = ''">¿No tienes cuenta? Regístrate aquí</p>
-                <p class="cambiar-vista" x-show="!vistaLogin" @click="vistaLogin = true; errorGeneral = ''">¿Ya tienes cuenta? Inicia sesión</p>
+                <p class="cambiar-vista" x-show="vistaLogin" @click="cambiarModo()" = false; errorGeneral = ''">¿No tienes cuenta? Regístrate aquí</p>
+                <p class="cambiar-vista" x-show="!vistaLogin" @click="cambiarModo()" = true; errorGeneral = ''">¿Ya tienes cuenta? Inicia sesión</p>
 
             </form>
         </div>
