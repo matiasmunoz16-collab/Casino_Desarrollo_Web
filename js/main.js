@@ -22,6 +22,18 @@ document.addEventListener('alpine:init', () => {
         );
     }
 
+    if (typeof RuletaService !== 'undefined') { // solo en el html de ruleta
+        Alpine.data('ruleta', () =>
+            crearRuletaController(new RuletaService(), apuestasService, window.usuarioService)
+        );
+    }
+
+    if (typeof BlackjackService !== 'undefined') { // solo en el html de blackjack
+        Alpine.data('blackjack', () =>
+            crearBlackjackController(new BlackjackService(), apuestasService, window.usuarioService)
+        );
+    }
+
     if (typeof LocalStorageJuegoRepository !== 'undefined') {
         const juegoRepo = new LocalStorageJuegoRepository();
         const juegoService = new JuegoService(juegoRepo);
