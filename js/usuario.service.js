@@ -99,6 +99,24 @@ class UsuarioService {
         return sesion;
     }
 
+    // Suma o resta créditos al usuario con sesión (positivo si gana, negativo si pierde).
+    async actualizarCreditos(diferencia) {
+        const sesion = await this.repo.obtenerSesion();
+        if (!sesion) {
+            throw new Error('Debes iniciar sesion para jugar.');
+        }
+
+        const nuevoSaldo = sesion.creditos + Number(diferencia);
+        if (nuevoSaldo < 0) { // regla del caso: el saldo nunca queda negativo
+            throw new Error('No tienes creditos suficientes.');
+        }
+
+        sesion.creditos = nuevoSaldo;
+        await this.repo.editar(sesion);
+        await this.repo.guardarSesion(sesion);
+        return sesion;
+    }
+
     async editarPerfil(id, nuevosDatos) {
         const nombre = nuevosDatos.nombre ? nuevosDatos.nombre.trim() : '';
         if (nombre.length < 3) {
