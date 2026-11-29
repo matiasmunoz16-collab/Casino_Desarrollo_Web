@@ -1,4 +1,4 @@
-const VERSION = 'casino-delfines-v3';
+const VERSION = 'casino-delfines-v4';
 const ALPINE_CDN = 'https://cdn.jsdelivr.net/npm/alpinejs@3.14.9/dist/cdn.min.js';
 
 const SHELL = [
@@ -12,9 +12,9 @@ const SHELL = [
     'js/Dominio_Juego/juego_controller.js',
     'js/Dominio_Juego/juego_formulario_controller.js', 'js/Dominio_Juego/juego_repositorio.js',
     'js/Dominio_Juego/juego_service.js', 'js/Dominio_Juego/storage_repositorio.js',
-    'js/Dominio_Admin/admin_service.js', 'js/Dominio_Admin/admin_acceso_controller.js',
-    'js/Dominio_Admin/admin_metricas_controller.js',
-    'js/Dominio_Admin/admin_usuarios_controller.js', 'js/Dominio_Admin/admin_movimientos_controller.js',
+    'js/Dominio_admin/admin_service.js', 'js/Dominio_admin/admin_acceso_controller.js',
+    'js/Dominio_admin/admin_metricas_controller.js',
+    'js/Dominio_admin/admin_usuarios_controller.js', 'js/Dominio_admin/admin_movimientos_controller.js',
     'imagenes/delfincasino.jpg', 'imagenes/Fondo_Login.jpg',
     'imagenes/images_007_d-RH.jpg', 'imagenes/blackjack-logo-with-green-ribbon-and-on-a-green-backgro_BQog.jpg',
     'imagenes/icon-192.png', 'imagenes/icon-512.png',

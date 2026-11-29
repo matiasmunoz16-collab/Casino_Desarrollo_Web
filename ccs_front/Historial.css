@@ -272,7 +272,6 @@ footer {
     cursor: wait;
 }
 
-/* Mensajes de error, éxito y estados */
 main > p {
     margin: 10px 15px;
     padding: 10px 14px;
@@ -340,4 +339,17 @@ main > p[role="alert"] {
         margin-top: 0;
         margin-left: 6px;
     }
+}
+
+.barra {
+    display: inline-flex;
+    align-items: center;
+    min-height: 44px;
+    padding: 0 4px;
+}
+header > div:last-child a {
+    display: inline-flex;
+}
+header button {
+    min-height: 44px;
 }

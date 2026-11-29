@@ -69,9 +69,9 @@
                     <tbody id="ranking-body">
                         <template x-for="(usuario, index) in ranking" :key="usuario.id">
                             <tr>
-                                <td x-text="'#' + (index + 1)"></td>
+                                <td x-text="puesto(index)"></td>
                                 <td x-text="usuario.nombre"></td>
-                                <td class="creditos" x-text="'$' + usuario.creditos"></td>
+                                <td class="creditos" x-text="formatoCreditos(usuario.creditos)"></td>
                             </tr>
                         </template>
                         <tr x-show="ranking.length === 0">
@@ -84,7 +84,7 @@
     </main>
 
     <footer>
-        <p>2026 Casino Los Mirandas. Todos los derechos reservados. Solo para fines académicos y entretenimiento con créditos virtuales.</p>
+        <p>2026 Casino Delfines. Todos los derechos reservados. Solo para fines académicos y entretenimiento con créditos virtuales.</p>
     </footer>
 
     <script src="js/apuestas.repository.js"></script>
