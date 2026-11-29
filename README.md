@@ -28,8 +28,8 @@ Esta entrega corresponde a un Frontend dinámico y Aplicación Web Progresiva (P
   * Repositorio: js/apuestas.repository.js
 * **Dominio Admin & Juegos:**
   * Vista: admin.html, ruleta.html, blackjack.html
-  * Controlador: js/Dominio_Admin/ (metricas, movimientos, usuarios), js/Dominio_Juego/
-  * Servicio: js/Dominio_Admin/admin_service.js, js/Dominio_Juego/juego_service.js
+  * Controlador: js/Dominio_admin/ (metricas, movimientos, usuarios), js/Dominio_Juego/
+  * Servicio: js/Dominio_admin/admin_service.js, js/Dominio_Juego/juego_service.js
   * Repositorio: Reutiliza usuario y apuestas; js/Dominio_Juego/storage_repositorio.js
 * **Composition Root:** js/main.js
 
