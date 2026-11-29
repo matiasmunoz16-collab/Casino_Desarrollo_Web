@@ -1,0 +1,227 @@
+[x-cloak] {
+    display: none !important;
+}
+
+.zona-juego {
+    flex: 1;
+    width: 100%;
+    max-width: 720px;
+    margin: 0 auto;
+    padding: 24px 16px;
+    display: flex;
+    flex-direction: column;
+    gap: 16px;
+}
+
+.zona-juego h2 {
+    color: #0b3c5d;
+    font-size: 28px;
+    text-align: center;
+}
+
+.reglas {
+    text-align: center;
+    color: #3d5468;
+    line-height: 1.5;
+}
+
+.saldo {
+    text-align: center;
+    font-weight: bold;
+    font-size: 18px;
+    color: #0b6e3a;
+}
+
+.aviso {
+    text-align: center;
+    background-color: #fff4d6;
+    border: 1px solid #e0b84c;
+    border-radius: 8px;
+    padding: 12px;
+}
+
+/* Ruleta: el circulo que muestra el numero que salio */
+.tablero {
+    display: flex;
+    justify-content: center;
+}
+
+.numero {
+    width: 140px;
+    height: 140px;
+    border-radius: 50%;
+    border: 6px solid #c9a227;
+    background-color: #0b3c5d;
+    color: #ffffff;
+    font-size: 48px;
+    font-weight: bold;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+}
+
+.numero-rojo {
+    background-color: #c62828;
+}
+
+.numero-negro {
+    background-color: #1b1b1b;
+}
+
+.numero-verde {
+    background-color: #1b7a3d;
+}
+
+/* Formulario de apuesta */
+.formulario-juego {
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+    background-color: #ffffff;
+    border-radius: 12px;
+    padding: 16px;
+    box-shadow: 0 2px 8px rgba(0, 0, 0, 0.1);
+}
+
+.formulario-juego input[type="number"] {
+    padding: 12px;
+    font-size: 16px;
+    border: 1px solid #9fb3c8;
+    border-radius: 8px;
+}
+
+.formulario-juego button {
+    min-height: 48px;
+    font-size: 18px;
+    font-weight: bold;
+    color: #ffffff;
+    background-color: #0b3c5d;
+    border: none;
+    border-radius: 8px;
+    cursor: pointer;
+}
+
+.formulario-juego button:disabled {
+    opacity: 0.6;
+    cursor: wait;
+}
+
+.colores {
+    border: none;
+    display: flex;
+    gap: 12px;
+}
+
+.colores legend {
+    font-weight: bold;
+    margin-bottom: 8px;
+}
+
+.colores label {
+    flex: 1;
+    min-height: 48px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 8px;
+    border-radius: 8px;
+    color: #ffffff;
+    font-weight: bold;
+    cursor: pointer;
+}
+
+.opcion-rojo {
+    background-color: #c62828;
+}
+
+.opcion-negro {
+    background-color: #1b1b1b;
+}
+
+/* Mensajes */
+.mensaje-error {
+    color: #b00020;
+    background-color: #fdecea;
+    border-radius: 8px;
+    padding: 10px;
+    text-align: center;
+}
+
+.mensaje-resultado {
+    color: #0b3c5d;
+    background-color: #e3f2fd;
+    border-radius: 8px;
+    padding: 10px;
+    text-align: center;
+    font-weight: bold;
+}
+
+/* Blackjack: la mesa con las cartas */
+.mesa {
+    display: flex;
+    flex-direction: column;
+    gap: 16px;
+    background-color: #1b5e20;
+    border-radius: 12px;
+    padding: 16px;
+    color: #ffffff;
+}
+
+.mano h3 {
+    font-size: 16px;
+    margin-bottom: 8px;
+}
+
+.cartas {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+}
+
+.carta {
+    width: 52px;
+    height: 72px;
+    background-color: #ffffff;
+    color: #1b1b1b;
+    border-radius: 6px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 20px;
+    font-weight: bold;
+    box-shadow: 0 2px 4px rgba(0, 0, 0, 0.3);
+}
+
+.carta-roja {
+    color: #c62828;
+}
+
+.enlace-historial {
+    text-align: center;
+    color: #0b3c5d;
+    font-weight: bold;
+}
+
+/* Pantallas medianas en adelante: mas espacio y la mesa de blackjack en dos columnas */
+@media (min-width: 768px) {
+    .zona-juego {
+        padding: 40px 24px;
+    }
+
+    .numero {
+        width: 180px;
+        height: 180px;
+        font-size: 64px;
+    }
+
+    .mesa {
+        flex-direction: row;
+        justify-content: space-between;
+    }
+
+    .carta {
+        width: 64px;
+        height: 90px;
+        font-size: 24px;
+    }
+}
