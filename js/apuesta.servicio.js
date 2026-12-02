@@ -145,5 +145,4 @@ class ApuestaService {
         return { juego, monto, resultado, ganancia, fecha, nota };
     }
 }
-
 module.exports = ApuestaService;

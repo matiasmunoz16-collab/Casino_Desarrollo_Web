@@ -1,7 +1,6 @@
-const Repositorio = require('./repositorio'); // Repositorio de apuestas sobre MongoDB.
 const Apuesta = require('../modelos/apuesta.modelo');
 
-class ApuestaRepositorioMongo extends Repositorio {
+class ApuestaRepositorioMongo {
     async listar(usuarioId = null) {
         const filtro = usuarioId ? { usuarioId } : {};
         const apuestas = await Apuesta.find(filtro).sort({ fecha: -1 }).lean();
@@ -38,6 +37,14 @@ class ApuestaRepositorioMongo extends Repositorio {
 
     async eliminarDeUsuario(usuarioId) {     // Cuando se borra una cuenta, también se borran sus apuestas
         await Apuesta.deleteMany({ usuarioId });
+    }
+
+    // Convierte lo que devuelve MongoDB en lo que espera el frontend:
+    // "id" como texto en vez de "_id", y sin "__v" (número de versión interno de Mongo)
+    _aObjeto(documento) {
+        if (!documento) return null;
+        const { _id, __v, ...resto } = documento;
+        return { id: String(_id), ...resto };
     }
 }
 
