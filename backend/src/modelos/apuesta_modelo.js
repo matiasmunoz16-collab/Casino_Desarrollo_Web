@@ -1,6 +1,6 @@
-const mongoose = require('mongoose'); // Mongoose es la librería que conecta Node.js con MongoDB
+const mongoose = require('mongoose'); // mongoose es la librería que conecta node.js con mongodb
 
-const apuestaSchema = new mongoose.Schema({ // Schema = la plantilla que dice qué datos tiene una apuesta y qué reglas deben cumplir
+const apuestaSchema = new mongoose.Schema({ // schema = la plantilla que dice qué datos tiene una apuesta y qué reglas deben cumplir
 
     // dueño de la apuesta: el id del jugador que la hizo.
     usuarioId: {

@@ -1,4 +1,4 @@
-const Apuesta = require('../modelos/apuesta.modelo');
+const Apuesta = require('../modelos/apuesta_modelo');
 
 class ApuestaRepositorioMongo {
     async listar(usuarioId = null) {
@@ -35,11 +35,11 @@ class ApuestaRepositorioMongo {
         return eliminada !== null;
     }
 
-    async eliminarDeUsuario(usuarioId) {     // Cuando se borra una cuenta, también se borran sus apuestas
+    async eliminarDeUsuario(usuarioId) {     // cuando se borra una cuenta, también se borran sus apuestas
         await Apuesta.deleteMany({ usuarioId });
     }
 
-    // Convierte lo que devuelve MongoDB en lo que espera el frontend:
+    // convierte lo que devuelve mongodb en lo que espera el frontend:
     // "id" como texto en vez de "_id", y sin "__v" (número de versión interno de Mongo)
     _aObjeto(documento) {
         if (!documento) return null;

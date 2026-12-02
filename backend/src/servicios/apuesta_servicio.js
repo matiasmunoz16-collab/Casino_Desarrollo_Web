@@ -1,21 +1,21 @@
-const ErrorApi = require('../errores/ErrorApi'); // clase de error de Diego (lleva el código HTTP y el mensaje)
+const ErrorApi = require('../errores/ErrorApi'); //clase de error de Diego
 
-const ID_ADMIN = 'admin';                                   // id fijo de la cuenta administrador
-const RESULTADOS = ['ganada', 'perdida', 'pendiente'];      // unicos resultados validos
+const ID_ADMIN = 'admin'; // id fijo de la cuenta administrador
+const RESULTADOS = ['ganada', 'perdida', 'pendiente']; // unicos resultados validos
 const CAMPOS = ['juego', 'monto', 'resultado', 'ganancia', 'fecha', 'nota']; // campos que se pueden cambiar con patch
 
 class ApuestaService {
-    constructor(apuestaRepositorio, usuarioRepositorio) {     // recibe: el de apuestas (para guardarlas) y el de usuarios (para revisar el saldo).
+    constructor(apuestaRepositorio, usuarioRepositorio) { // recibe: el de apuestas (para guardarlas) y el de usuarios (para revisar el saldo).
         this.apuestas = apuestaRepositorio;
         this.usuarios = usuarioRepositorio;
     }
 
-    async listar(usuarioActual) { // El admin ve todas las apuestas, en cambio un jugador solo las suyas
+    async listar(usuarioActual) { // el admin ve todas las apuestas, en cambio un jugador solo las suyas
         if (usuarioActual.id === ID_ADMIN) return this.apuestas.listar();
         return this.apuestas.listar(usuarioActual.id);
     }
 
-    async obtener(id, usuarioActual) { // 404 si no existe; 403 si es de otro (el admin sí puede verla)
+    async obtener(id, usuarioActual) { // 404 si no existe; 403 si es de otro (el admin si puede verla)
         const apuesta = await this.apuestas.buscarPorId(id);
         if (!apuesta) throw new ErrorApi(404, 'La apuesta no existe.');
         if (apuesta.usuarioId !== usuarioActual.id && usuarioActual.id !== ID_ADMIN) {
@@ -27,10 +27,9 @@ class ApuestaService {
     async crear(datos, usuarioActual) { //guarda cada jugada de ruleta y blackjack
         const apuesta = this._validar(datos); // capa de validación
 
-        const usuario = await this.usuarios.buscar(usuarioActual.id); // Se busca al usuario del token para conocer su saldo actual
+        const usuario = await this.usuarios.buscar(usuarioActual.id); // se busca al usuario del token para conocer su saldo actual
         if (!usuario) throw new ErrorApi(401, 'Tu cuenta ya no existe.');
 
-        // REGLA DEL NEGOCIO: no se puede apostar más de lo que se tiene -> 400
         if (apuesta.monto > usuario.creditos) { //no se puede apostar más de lo que se tiene
             throw new ErrorApi(400, 'No tienes créditos suficientes para esa apuesta.');
         }
@@ -48,7 +47,6 @@ class ApuestaService {
     }
 
     // cambia solo lo que se envía.
-    // el frontend lo usa para guardar la nota del historial: { "nota": "..." }
     async actualizar(id, cambios, usuarioActual) {
         const actual = await this._verificarDueno(id, usuarioActual);
 
@@ -82,8 +80,6 @@ class ApuestaService {
     async eliminarDeUsuario(usuarioId) {
         await this.apuestas.eliminarDeUsuario(usuarioId);
     }
-
-    // funciones internas (el "_" indica que son de uso interno)
 
     // ni el admin puede modificar apuestas ajenas (solo verlas).
     async _verificarDueno(id, usuarioActual) {
