@@ -78,4 +78,23 @@ class ServicioUsuarios {
     if (!usuario) throw new ErrorApi(404, 'Usuario inexistente.');
     return usuario;
   }
+   // Comprueba el dueño y delega la actualización condicional del saldo al repositorio.
+  async bono(actual, id) {
+    this.comprobarDueno(actual, id);
+    const usuario = await this.repo.reclamarBono(id);
+    if (usuario) return usuario;
+
+    if (!await this.repo.buscar(id)) {
+      throw new ErrorApi(404, 'Usuario inexistente.');
+    }
+    throw new ErrorApi(409, 'Bono no disponible.');
+  }
+
+  async eliminar(actual, id) {
+    this.comprobarDueno(actual, id);
+    if (!await this.repo.eliminar(id)) throw new ErrorApi(404, 'Usuario inexistente.');
+  }
+
+  async ranking() { return this.repo.ranking(); }
 }
+  module.exports = ServicioUsuarios;
