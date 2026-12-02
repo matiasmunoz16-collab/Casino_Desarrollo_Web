@@ -42,3 +42,61 @@ class LocalStorageApuestasRepository extends ApuestasRepository {
         return historial[indice]; // devuelve la apuesta actualizada
     }
 }
+
+// antes las apuestas se guardaban en localstorage (solo en ese navegador).
+// ahoraa se guardan en el servidor, asi que se ven desde cualquier dispositivo.
+
+// Clave donde se guarda el token JWT al iniciar sesión
+const CLAVE_TOKEN_API = 'casino_delfines_token';
+
+// hace una petición a /api/apuestas y devuelve la respuesta en JSON.
+// si la API responde { error }, lanza un Error con ese mensaje (el historial muestra su estado de error)
+async function pedirApiApuestas(metodo, ruta, cuerpo) {
+    const cabeceras = {};
+    const token = localStorage.getItem(CLAVE_TOKEN_API);
+    if (token) cabeceras['Authorization'] = 'Bearer ' + token; // agrega el token: Authorization: Bearer <token>
+    if (cuerpo !== undefined) cabeceras['Content-Type'] = 'application/json';
+
+    let respuesta;
+    try {
+        respuesta = await fetch('/api/apuestas' + ruta, {
+            method: metodo,
+            headers: cabeceras,
+            body: cuerpo !== undefined ? JSON.stringify(cuerpo) : undefined
+        });
+    } catch (e) {
+        throw new Error('No se pudo conectar con el servidor. Revisa tu conexión.');
+    }
+
+    if (respuesta.status === 204) return null; // DELETE responde sin cuerpo
+
+    let datos = null;
+    try { datos = await respuesta.json(); } catch (e) { datos = null; }
+
+    if (!respuesta.ok) {
+        throw new Error((datos && datos.error) || 'Ocurrió un error en el servidor.');
+    }
+    return datos;
+}
+
+class ApiApuestasRepository extends ApuestasRepository {
+    // ahora lee GET /api/apuestas
+    async obtener() {
+        return await pedirApiApuestas('GET', '');
+    }
+
+    // ahora lo lee POST, y el id lo pone MongoDB
+    async guardar(jugada) {
+        return await pedirApiApuestas('POST', '', jugada);
+    }
+
+    // ahora DELETE /api/apuestas/:id (responde 204)
+    async eliminar(id) {
+        await pedirApiApuestas('DELETE', '/' + id);
+    }
+
+    // ahora: PATCH, que cambia solo la nota
+    async actualizarNota(id, nota) {
+        return await pedirApiApuestas('PATCH', '/' + id, { nota });
+    }
+}
