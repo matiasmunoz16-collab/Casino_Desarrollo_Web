@@ -25,14 +25,14 @@ const apuestaSchema = new mongoose.Schema({ // Schema = la plantilla que dice qu
         min: [1, 'El monto debe ser mayor que 0.']
     },
 
-    // como terminó la jugada. "enum" = solo acepta estas 3 palabras, cualquier otra da error
+    // como termino la jugada. "enum" = solo acepta estas 3 palabras, cualquier otra da error
     resultado: {
         type: String,
         enum: { values: ['ganada', 'perdida', 'pendiente'], message: 'El resultado debe ser ganada, perdida o pendiente.' },
         default: 'pendiente'
     },
 
-    // cuanto se gano (0 si perdió). No puede ser negativa
+    // cuanto se gano (0 si perdio). No puede ser negativa
     ganancia: {
         type: Number,
         min: [0, 'La ganancia no puede ser negativa.'],
@@ -46,7 +46,7 @@ const apuestaSchema = new mongoose.Schema({ // Schema = la plantilla que dice qu
         default: Date.now
     },
 
-    // comentario que el jugador escribe en el historial (máx. 100 caracteres)
+    // comentario que el jugador escribe en el historial (max. 100 caracteres)
     nota: {
         type: String,
         trim: true,
@@ -54,6 +54,6 @@ const apuestaSchema = new mongoose.Schema({ // Schema = la plantilla que dice qu
         default: ''
     }
 });
-// mongoDB agrega solo el campo _id (identificador único). El repositorio lo convierte en "id" antes de mandarlo al frontend.
-// se crea el modelo "Apuesta": con él se hacen las consultas (find, create, etc.)
+// mongoDB agrega solo el campo _id (identificador unico). El repositorio lo convierte en "id" antes de mandarlo al frontend.
+// se crea el modelo "Apuesta": con el se hacen las consultas (find, create, etc.)
 module.exports = mongoose.model('Apuesta', apuestaSchema);
