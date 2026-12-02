@@ -19,7 +19,7 @@ app.disable('x-powered-by'); // no avisa al cliente que el servidor usa expess
 app.use(logger); // 1. registra cada peticion
 app.use(express.json()); // 2. convierte el cuerpo json en req.body
 
-// NUEVO - app.js es la raiz de composicion: el unico lugar donde se hace "new"
+// app.js es la raiz de composicion: el unico lugar donde se hace "new"
 const usuarioRepositorio = new UsuarioRepositorio();
 const autenticar = crearAutenticar(process.env.JWT_SECRET); // middleware que revisa el token
 

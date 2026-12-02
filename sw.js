@@ -1,4 +1,4 @@
-const VERSION = 'casino-delfines-v4';
+const VERSION = 'casino-delfines-v5';
 const ALPINE_CDN = 'https://cdn.jsdelivr.net/npm/alpinejs@3.14.9/dist/cdn.min.js';
 
 const SHELL = [
@@ -37,6 +37,7 @@ self.addEventListener('activate', (evento) => {
 
 self.addEventListener('fetch', (evento) => {
     if (evento.request.method !== 'GET') return;
+    if (new URL(evento.request.url).pathname.startsWith('/api/')) return; // la API siempre va a la red
     evento.respondWith(
         caches.match(evento.request, { ignoreSearch: true })
             .then((guardado) => {
