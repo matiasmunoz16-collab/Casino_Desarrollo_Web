@@ -34,8 +34,8 @@ document.addEventListener('alpine:init', () => {
         );
     }
 
-    if (typeof LocalStorageJuegoRepository !== 'undefined') {
-        const juegoRepo = new LocalStorageJuegoRepository();
+    if (typeof ApiJuegoRepository !== 'undefined') { // solo en admin.html
+        const juegoRepo = new ApiJuegoRepository('/api/juegos'); // los juegos vienen de la API (antes LocalStorageJuegoRepository)
         const juegoService = new JuegoService(juegoRepo);
         Alpine.data('adminJuegos', () => crearAdminJuegos(juegoService));
         Alpine.data('formularioJuego', () => crearFormularioJuego(juegoService));
