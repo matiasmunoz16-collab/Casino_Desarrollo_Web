@@ -1,3 +1,9 @@
+function numeroDeFormulario(valor) {
+    if (typeof valor === 'number') return valor;
+    if (typeof valor === 'string' && valor.trim() !== '') return Number(valor);
+    return NaN;
+}
+
 const ErrorApi = require('../errores/ErrorApi');
 
 const TIPOS = ['Ruleta', 'Blackjack', 'Otro'];
@@ -31,7 +37,9 @@ class JuegoServicio {
         await this.obtener(id); // 404 si no existe
         const juego = this._validar(datos);
         await this._revisarNombreLibre(juego.nombre, id);
-        return this.repositorio.reemplazar(id, juego);
+        const guardado = await this.repositorio.reemplazar(id, juego);
+        if (!guardado) throw new ErrorApi(404, 'El juego no existe.');
+        return guardado;
     }
 
     async actualizar(id, cambios) { // PATCH: solo los campos que se envian
@@ -48,7 +56,9 @@ class JuegoServicio {
 
         const limpios = {};
         Object.keys(enviados).forEach((campo) => { limpios[campo] = juego[campo]; }); // solo guarda lo enviado ya limpio
-        return this.repositorio.actualizar(id, limpios);
+        const guardado = await this.repositorio.actualizar(id, limpios);
+        if (!guardado) throw new ErrorApi(404, 'El juego no existe.');
+        return guardado;
     }
 
     async eliminar(id) {
@@ -100,8 +110,8 @@ class JuegoServicio {
             throw new ErrorApi(400, 'La imagen es muy pesada. Usa una de menos de 290 KB.');
         }
 
-        const apuestaMin = Number(datos.apuestaMin);
-        const apuestaMax = Number(datos.apuestaMax);
+        const apuestaMin = numeroDeFormulario(datos.apuestaMin);
+        const apuestaMax = numeroDeFormulario(datos.apuestaMax);
         if (!Number.isFinite(apuestaMin) || apuestaMin <= 0) {
             throw new ErrorApi(400, 'La apuesta mínima debe ser un número mayor que 0.');
         }

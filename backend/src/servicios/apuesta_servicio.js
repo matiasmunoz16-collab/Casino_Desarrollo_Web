@@ -1,3 +1,9 @@
+function numeroDeFormulario(valor) {
+    if (typeof valor === 'number') return valor;
+    if (typeof valor === 'string' && valor.trim() !== '') return Number(valor);
+    return NaN;
+}
+
 const ErrorApi = require('../errores/ErrorApi'); //clase de error de Diego
 
 const RESULTADOS = ['ganada', 'perdida', 'pendiente']; // unicos resultados validos
@@ -55,7 +61,9 @@ class ApuestaService {
     async reemplazar(id, datos, usuarioActual) {
         await this._verificarDueno(id, usuarioActual); // 404 o 403 si corresponde
         const apuesta = this._validar(datos);
-        return this.apuestas.reemplazar(id, { ...apuesta, usuarioId: usuarioActual.id });
+        const guardado = await this.apuestas.reemplazar(id, { ...apuesta, usuarioId: usuarioActual.id });
+        if (!guardado) throw new ErrorApi(404, 'La apuesta no existe.');
+        return guardado;
     }
 
     // cambia solo lo que se envía.
@@ -79,13 +87,16 @@ class ApuestaService {
         // guarda solo los campos que se cambiaron, ya validados
         const cambiosValidados = {};
         Object.keys(enviados).forEach(campo => { cambiosValidados[campo] = apuesta[campo]; });
-        return this.apuestas.actualizar(id, cambiosValidados);
+        const guardado = await this.apuestas.actualizar(id, cambiosValidados);
+        if (!guardado) throw new ErrorApi(404, 'La apuesta no existe.');
+        return guardado;
     }
 
     // solo el dueño puede borrar
     async eliminar(id, usuarioActual) {
         await this._verificarDueno(id, usuarioActual);
-        await this.apuestas.eliminar(id);
+        const eliminada = await this.apuestas.eliminar(id);
+        if (!eliminada) throw new ErrorApi(404, 'La apuesta no existe.');
     }
 
     // borra todas las apuestas de un usuario (cuando elimina su cuenta)
@@ -117,7 +128,7 @@ class ApuestaService {
         }
 
         // monto: numero mayor que 0. Number() acepta también "200" escrito como texto
-        const monto = Number(datos.monto);
+        const monto = numeroDeFormulario(datos.monto);
         if (!Number.isFinite(monto) || monto <= 0) {
             throw new ErrorApi(400, 'El monto debe ser un número mayor que 0.');
         }
@@ -129,7 +140,7 @@ class ApuestaService {
         }
 
         // ganancia: número >= 0; si no viene, 0
-        const ganancia = datos.ganancia === undefined ? 0 : Number(datos.ganancia);
+        const ganancia = datos.ganancia === undefined ? 0 : numeroDeFormulario(datos.ganancia);
         if (!Number.isFinite(ganancia) || ganancia < 0) {
             throw new ErrorApi(400, 'La ganancia debe ser un número mayor o igual a 0.');
         }
