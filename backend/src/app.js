@@ -11,6 +11,9 @@ const crearRouterJuegos = require('./rutas/juego_rutas');
 // apuestas lo necesita para revisar el saldo
 const UsuarioRepositorio = require('./repositorios/usuario_repositorio');
 
+const ServicioUsuarios = require('./servicios/usuarios_servicio');
+const rutasUsuarios = require('./rutas/usuarios_rutas');
+
 // apuestas: repositorio, servicio y rutas
 const ApuestaRepositorioMongo = require('./repositorios/apuesta_repositorio.mongo');
 const ApuestaService = require('./servicios/apuesta_servicio');
@@ -23,7 +26,7 @@ app.disable('x-powered-by'); // no avisa al cliente que el servidor usa express
 app.use(logger); // 1: registra cada peticion
 app.use(express.json({ limit: '1mb' })); // 2: convierte el cuerpo JSON en req.body (1 MB para que quepan las imagenes de los juegos)
 
-// 3: Rutas de la API: Aqui se montan los routers de cada entidad en /api/<recurso>
+// 3: rutas de la API: Aqui se montan los routers de cada entidad en /api/<recurso>
 app.get('/api/salud', (req, res) => {
     res.json({ estado: 'ok' }); // para comprobar rapido que la API responde
 });
