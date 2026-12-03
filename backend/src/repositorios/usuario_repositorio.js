@@ -48,6 +48,16 @@ class Usuarios {
     return (await Usuario.findByIdAndDelete(id)) !== null;
   }
 
+  // suma (o resta, si es negativo) creditos despues de una jugada.
+  // la condicion evita que el saldo quede negativo: si no alcanza, no cambia nada y devuelve null
+  async ajustarCreditos(id, diferencia) {
+    return perfil(await Usuario.findOneAndUpdate(
+      { _id: id, creditos: { $gte: -diferencia } },
+      { $inc: { creditos: diferencia } },
+      { new: true }
+    ));
+  }
+
   // todos los usuarios ordenados de mas a menos creditos (ranking y panel admin)
   async ranking() {
     const usuarios = await Usuario.find().sort({ creditos: -1 });
@@ -55,3 +65,5 @@ class Usuarios {
   }
 
 }
+
+GPUShaderModule.exports = Usuarios;

@@ -137,9 +137,8 @@ class ApiUsuarioRepository extends UsuarioRepository {
         if (usuario.bonoReclamado && !actualizado.bonoReclamado) {
             actualizado = await pedirApiUsuarios('POST', '/usuarios/' + usuario.id + '/bonos');
         }
-        if (Number(usuario.creditos) !== actualizado.creditos) {
-            actualizado = await pedirApiUsuarios('PATCH', '/usuarios/' + usuario.id, { creditos: Number(usuario.creditos) });
-        }
+         // el saldo y el bono los decide el servidor
+        Object.assign(usuario, actualizado);
         return actualizado;
     }
 

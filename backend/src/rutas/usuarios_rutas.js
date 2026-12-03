@@ -20,8 +20,7 @@ exports.usuarios = servicio => {
   // el ranking tiene una ruta fija que debe ir antes de /:id, que acepta cualquier segmento.
   router.get('/ranking', async (req, res) => res.json(await servicio.ranking()));
   router.get('/:id', async (req, res) => res.json(await servicio.obtener(req.usuario.id, req.params.id)));
-  router.put('/:id', async (req, res) => res.json(await servicio.editar(req.usuario.id, req.params.id, req.body))); // actualiza el saldo despues de una jugada
-  router.patch('/:id', async (req, res) => res.json(await servicio.actualizarCreditos(req.usuario.id, req.params.id, req.body)));
+  router.put('/:id', async (req, res) => res.json(await servicio.editar(req.usuario.id, req.params.id, req.body)));
   router.post('/:id/bonos', async (req, res) => res.json(await servicio.bono(req.usuario.id, req.params.id)));
   router.delete('/:id', async (req, res) => {
     await servicio.eliminar(req.usuario.id, req.params.id);
