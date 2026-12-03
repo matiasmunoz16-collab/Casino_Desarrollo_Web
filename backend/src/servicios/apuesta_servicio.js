@@ -41,9 +41,14 @@ class ApuestaService {
             throw new ErrorApi(400, 'No tienes créditos suficientes para esa apuesta.');
         }
 
-        // el dueño es siempre el usuario del token. si el frontend mando otro
-        // usuarioId en el cuerpo, aqui se sobrescribe y se ignora.
-        return this.apuestas.crear({ ...apuesta, usuarioId: usuarioActual.id });
+        const creada = await this.apuestas.crear({ ...apuesta, usuarioId: usuarioActual.id });
+
+        // el saldo lo calcula el servidor a partir de la apuesta
+        // si gano suma la ganancia y resta lo apostado y si perdio, resta lo apostado
+        if (apuesta.resultado !== 'pendiente') {
+            await this.usuarios.ajustarCreditos(usuarioActual.id, apuesta.ganancia - apuesta.monto);
+        }
+        return creada;
     }
 
     // reemplaza la apuesta completa (exige todos los campos)

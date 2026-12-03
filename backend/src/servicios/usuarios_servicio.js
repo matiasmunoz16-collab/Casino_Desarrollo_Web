@@ -93,19 +93,6 @@ class ServicioUsuarios {
     if (!await this.repo.eliminar(id)) throw new ErrorApi(404, 'Usuario inexistente.');
   }
 
-  // guarda el saldo despues de jugar
-  // eso si revisa que sea la cuenta del jugador y que sea valido el numero
-  async actualizarCreditos(actual, id, datos) {
-    this.comprobarDueno(actual, id);
-    const creditos = Number(datos?.creditos);
-    if (!Number.isFinite(creditos) || creditos < 0) {
-      throw new ErrorApi(400, 'Los creditos deben ser un numero mayor o igual a 0.');
-    }
-    const usuario = await this.repo.editar(id, { creditos });
-    if (!usuario) throw new ErrorApi(404, 'Usuario inexistente.');
-    return usuario;
-  }
-
   async ranking() { return this.repo.ranking(); }
 }
   module.exports = ServicioUsuarios;
