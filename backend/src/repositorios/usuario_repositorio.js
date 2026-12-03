@@ -28,5 +28,30 @@ class Usuarios {
 
   async buscar(id) { return perfil(await Usuario.findById(id)); }
 
+  
+  // edita el perfil que ya existe en mongodb, al editarlo y al cambiar los creditos
+  async editar(id, datos) {
+    return perfil(await Usuario.findByIdAndUpdate(id, { $set: datos }, { new: true, runValidators: true }));
+  }
+
+  // suma 1000 creditos solo si el bono no se ha reclamado
+  async reclamarBono(id) {
+    return perfil(await Usuario.findOneAndUpdate(
+      { _id: id, bonoReclamado: false },
+      { $inc: { creditos: 1000 }, $set: { bonoReclamado: true } },
+      { new: true }
+    ));
+  }
+
+  // true si existia y se borro, false si no existia
+  async eliminar(id) {
+    return (await Usuario.findByIdAndDelete(id)) !== null;
+  }
+
+  // todos los usuarios ordenados de mas a menos creditos (ranking y panel admin)
+  async ranking() {
+    const usuarios = await Usuario.find().sort({ creditos: -1 });
+    return usuarios.map(perfil);
+  }
 
 }
