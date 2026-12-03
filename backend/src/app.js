@@ -33,13 +33,18 @@ app.get('/api/salud', (req, res) => {
 
 const proteger = crearAutenticar(process.env.JWT_SECRET); // exige un token valido
 
+
+// registro y login son publicos; el resto exige token
+const usuarioRepositorio = new UsuarioRepositorio();
+const usuarioServicio = new ServicioUsuarios(usuarioRepositorio, process.env.JWT_SECRET);
+app.use('/api/auth', rutasUsuarios.auth(usuarioServicio));
+app.use('/api/usuarios', proteger, rutasUsuarios.usuarios(usuarioServicio));
+
 // juegos: repositorio hacia servicio hacia el router
 const juegoServicio = new JuegoServicio(new JuegoRepositorioMongo());
 app.use('/api/juegos', crearRouterJuegos(juegoServicio, proteger));
 
-// el servicio recibe sus repositorios ya creados.
 // necesita el de usuarios para revisar el saldo, y el correo del admin para saber quien ve todas
-const usuarioRepositorio = new UsuarioRepositorio();
 const apuestaService = new ApuestaService(new ApuestaRepositorioMongo(), usuarioRepositorio, process.env.ADMIN_EMAIL);
 // todo lo que llega a /api/apuestas pasa primero por el token: sin token valido responde 401
 app.use('/api/apuestas', proteger, crearRutasApuestas(apuestaService));
