@@ -1,3 +1,4 @@
+const EMAIL_ADMIN = 'admin@casino.cl'; // la cuenta admin se reconoce por su correo 
 class UsuarioService {
     constructor(repo){
         this.repo = repo;
@@ -5,13 +6,13 @@ class UsuarioService {
 
     async obtenerRanking() {
         const usuarios = await this.repo.listar();
-        const jugadores = usuarios.filter(u => u.id !== 'admin');
+        const jugadores = usuarios.filter(u => u.email !== EMAIL_ADMIN);
         return jugadores.sort((a, b) => b.creditos - a.creditos);
     }
 
     async obtenerSesionAdmin() {
         const sesion = await this.repo.obtenerSesion();
-        if (!sesion || sesion.id !== 'admin') {
+        if (!sesion || sesion.email !== EMAIL_ADMIN) {
             throw new Error('Acceso solo para el administrador.');
         }
         return sesion;
@@ -40,27 +41,8 @@ class UsuarioService {
                 throw new Error('Las contraseñas no coinciden.');
             }
 
-            const lista = await this.repo.listar();
-            const repetido = lista.some(
-                u => u.nombre.toLowerCase() === nombre.toLowerCase() || u.email.toLowerCase() === email.toLowerCase()
-            );
-
-            if (repetido) {
-                throw new Error('Ese nombre de usuario o correo ya esta registrado.');
-            }
-
-            const nuevoUsuario = {
-                id: 'u_' + Date.now(),
-                nombre: nombre,
-                email: email,
-                password: password,
-                creditos: 0,
-                bonoReclamado: false
-            };
-
-            await this.repo.crear(nuevoUsuario);
-            await this.repo.guardarSesion(nuevoUsuario);
-            return nuevoUsuario;
+            // la API revisa si el nomre o correo ya existen (409), guarda la clave como hash y devuelve el token
+            return await this.repo.registrar({ nombre, email, password });
     }
 
     async iniciarSesion(identificador, password) {
@@ -68,18 +50,8 @@ class UsuarioService {
             throw new Error('Ingresa tus datos para entrar')
         }
 
-        const texto = identificador.trim().toLowerCase();
-        const lista = await this.repo.listar();
-        const encontrado = lista.find(
-            u => (u.nombre.toLowerCase() === texto || u.email.toLowerCase() === texto) && u.password === password
-        );
-
-        if (!encontrado) {
-            throw new Error('Usuario o contraseña incorrectos.');
-        }
-
-        await this.repo.guardarSesion(encontrado);
-        return encontrado;
+        // la clave se revisa en el servidor y el repositorio guarda el token
+        return await this.repo.iniciarSesion(identificador.trim(), password);
     }
 
     async reclamarBono() {

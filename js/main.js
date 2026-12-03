@@ -6,10 +6,10 @@ if ('serviceWorker' in navigator) {
     });
 }
 
-const apuestasRepo = new LocalStorageApuestasRepository();
+const apuestasRepo = new ApiApuestasRepository(); // las apuestas ahora se guardan en la API
 const apuestasService = new ApuestasService(apuestasRepo);
 
-const usuarioRepo = new LocalStorageUsuarioRepository();
+const usuarioRepo = new ApiUsuarioRepository();
 window.usuarioService = new UsuarioService(usuarioRepo);
 
 window.usuarioRepositorio = usuarioRepo;
