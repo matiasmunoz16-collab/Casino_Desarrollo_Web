@@ -1,5 +1,5 @@
 const mongoose = require('mongoose');
-const Usuario = require('./usuario_model');
+const Usuario = require('../modelos/usuario_model');
 
 // Elige explícitamente los campos que pueden salir al navegador y entrega el id como texto.
 function perfil(doc) {

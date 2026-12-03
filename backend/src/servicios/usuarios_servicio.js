@@ -2,9 +2,9 @@
 
 const bcrypt = require('bcryptjs');
 const jwt = require('jsonwebtoken');
-const ErrorApi = require('./error');
+const ErrorApi = require('../errores/ErrorApi');
 
-// Normaliza los datos tanto en registro como en edición para que las reglas coincidan.
+// Normaliza los datos tanto en registro como en edición para que las reglas coincida
 function validarPerfil(datos) {
   const nombre = typeof datos?.nombre === 'string' ? datos.nombre.trim() : '';
   const email = typeof datos?.email === 'string' ? datos.email.trim().toLowerCase() : '';
@@ -21,9 +21,8 @@ class ServicioUsuarios {
     this.secreto = secreto;
   }
 
-  // sub identifica al dueño del token. expiresIn limita el tiempo durante el cual se acepta.
+  // sub identifica al dueño del token. expiresIn limita el tiempo durante el cual 
   sesion(usuario) {
-    // JWT: el token firmado identifica al usuario y vence en una hora.
     const token = jwt.sign({}, this.secreto, { subject: usuario.id, expiresIn: '1h', algorithm: 'HS256' });
     return { usuario, token };
   }
@@ -34,8 +33,7 @@ class ServicioUsuarios {
     if (typeof clave !== 'string' || clave.length < 5 || Buffer.byteLength(clave) > 72) {
       throw new ErrorApi(400, 'La clave debe tener al menos 5 caracteres y hasta 72 bytes.');
     }
-    // bcrypt genera una sal al crear el hash. MongoDB recibe el resultado.
-    // Hash de contraseña: bcrypt genera el valor que guardamos en MongoDB.
+    // bcrypt genera una sal al crear el hash. MongoDB recibe el resultado
     const passwordHash = await bcrypt.hash(clave, 12);
     return this.sesion(await this.repo.crear({ ...perfil, passwordHash }));
   }
@@ -57,7 +55,7 @@ class ServicioUsuarios {
     return this.sesion(cuenta.usuario);
   }
 
-  // actual viene del token verificado; solicitado viene de la URL y puede elegirlo cualquier cliente.
+  // actual viene del token verificado
   comprobarDueno(actual, solicitado) {
     if (typeof solicitado !== 'string' || !/^[0-9a-f]{24}$/i.test(solicitado)) {
       throw new ErrorApi(400, 'Identificador inválido.');
@@ -78,7 +76,7 @@ class ServicioUsuarios {
     if (!usuario) throw new ErrorApi(404, 'Usuario inexistente.');
     return usuario;
   }
-   // Comprueba el dueño y delega la actualización condicional del saldo al repositorio.
+   // Comprueba el dueño y delega la actualización condicional del sald
   async bono(actual, id) {
     this.comprobarDueno(actual, id);
     const usuario = await this.repo.reclamarBono(id);

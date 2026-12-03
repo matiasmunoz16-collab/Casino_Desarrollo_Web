@@ -2,7 +2,7 @@
 // escribi este JNT es el middleware. Diego lo monta para juegos y Felipe lo usa para apuestas.
 // o eso es por ahora  usando node con express
 const jwt = require('jsonwebtoken');
-const ErrorApi = require('./error');
+const ErrorApi = require('../errores/ErrorApi');
 
 module.exports = secreto => (req, res, next) => {
   const token = /^Bearer (\S+)$/i.exec(req.get('Authorization') || '')?.[1];
