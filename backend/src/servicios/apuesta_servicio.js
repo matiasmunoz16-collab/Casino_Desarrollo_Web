@@ -1,24 +1,31 @@
 const ErrorApi = require('../errores/ErrorApi'); //clase de error de Diego
 
-const ID_ADMIN = 'admin'; // id fijo de la cuenta administrador
 const RESULTADOS = ['ganada', 'perdida', 'pendiente']; // unicos resultados validos
 const CAMPOS = ['juego', 'monto', 'resultado', 'ganancia', 'fecha', 'nota']; // campos que se pueden cambiar con patch
 
 class ApuestaService {
-    constructor(apuestaRepositorio, usuarioRepositorio) { // recibe: el de apuestas (para guardarlas) y el de usuarios (para revisar el saldo).
+     constructor(apuestaRepositorio, usuarioRepositorio, emailAdmin) { // recibe el de apuestas (para guardarlas) y el de usuarios (para revisar el saldo).
         this.apuestas = apuestaRepositorio;
         this.usuarios = usuarioRepositorio;
+        this.emailAdmin = (emailAdmin || '').trim().toLowerCase(); // correo de la cuenta admin
+    }
+
+    // el admin se reconoce por su correo
+    async _esAdmin(usuarioActual) {
+        if (!this.emailAdmin) return false;
+        const usuario = await this.usuarios.buscar(usuarioActual.id);
+        return !!usuario && usuario.email === this.emailAdmin;
     }
 
     async listar(usuarioActual) { // el admin ve todas las apuestas, en cambio un jugador solo las suyas
-        if (usuarioActual.id === ID_ADMIN) return this.apuestas.listar();
+        if (await this._esAdmin(usuarioActual)) return this.apuestas.listar();
         return this.apuestas.listar(usuarioActual.id);
     }
 
     async obtener(id, usuarioActual) { // 404 si no existe; 403 si es de otro (el admin si puede verla)
         const apuesta = await this.apuestas.buscarPorId(id);
         if (!apuesta) throw new ErrorApi(404, 'La apuesta no existe.');
-        if (apuesta.usuarioId !== usuarioActual.id && usuarioActual.id !== ID_ADMIN) {
+        if (apuesta.usuarioId !== usuarioActual.id && !(await this._esAdmin(usuarioActual))) {
             throw new ErrorApi(403, 'Esta apuesta no te pertenece.');
         }
         return apuesta;
