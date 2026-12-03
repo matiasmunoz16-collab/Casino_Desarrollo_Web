@@ -2,42 +2,46 @@ const express = require('express');
 const logger = require('./middlewares/logger');
 const rutaNoEncontrada = require('./middlewares/rutaNoEncontrada');
 const manejadorErrores = require('./middlewares/manejadorErrores');
+const crearAutenticar = require('./middlewares/autenticar'); // middleware del token de matias
 
-// repositorio de usuarios y middleware del token
+const JuegoRepositorioMongo = require('./repositorios/juego_repositorio.mongo');
+const JuegoServicio = require('./servicios/juego_servicio');
+const crearRouterJuegos = require('./rutas/juego_rutas');
+
+// apuestas lo necesita para revisar el saldo
 const UsuarioRepositorio = require('./repositorios/usuario_repositorio');
-const crearAutenticar = require('./middlewares/autenticar');
 
-// repositorio, servicio y rutas
+// apuestas: repositorio, servicio y rutas
 const ApuestaRepositorioMongo = require('./repositorios/apuesta_repositorio.mongo');
 const ApuestaService = require('./servicios/apuesta_servicio');
 const crearRutasApuestas = require('./rutas/apuestas.rutas');
 
 const app = express();
 
-app.disable('x-powered-by'); // no avisa al cliente que el servidor usa expess
+app.disable('x-powered-by'); // no avisa al cliente que el servidor usa express
 
-app.use(logger); // 1. registra cada peticion
-app.use(express.json()); // 2. convierte el cuerpo json en req.body
+app.use(logger); // 1: registra cada peticion
+app.use(express.json({ limit: '1mb' })); // 2: convierte el cuerpo JSON en req.body (1 MB para que quepan las imagenes de los juegos)
 
-// app.js es la raiz de composicion: el unico lugar donde se hace "new"
-const usuarioRepositorio = new UsuarioRepositorio();
-const autenticar = crearAutenticar(process.env.JWT_SECRET); // middleware que revisa el token
-
-// el servicio recibe sus repositorios ya creados
-// necesita el de usuarios para revisar el saldo antes de aceptar una apuesta
-const apuestaRepositorio = new ApuestaRepositorioMongo();
-const apuestaService = new ApuestaService(apuestaRepositorio, usuarioRepositorio);
-
-// 3. Rutas de la api. Aqui se montan los routers de cada entidad
-//    juegos, usuarios y apuestas
+// 3: Rutas de la API: Aqui se montan los routers de cada entidad en /api/<recurso>
 app.get('/api/salud', (req, res) => {
-    res.json({ estado: 'ok' }); // para comprobar rapido que la api responde
+    res.json({ estado: 'ok' }); // para comprobar rapido que la API responde
 });
 
-// todo lo que llega a /api/apuestas pasa primero por el token: sin token valido responde 401
-app.use('/api/apuestas', autenticar, crearRutasApuestas(apuestaService));
+const proteger = crearAutenticar(process.env.JWT_SECRET); // exige un token valido
 
-app.use(rutaNoEncontrada); // 4. si ninguna ruta respondio: 404 propio
-app.use(manejadorErrores); // 5. siempre al final: traduce cualquier error a (error)
+// juegos: repositorio hacia servicio hacia el router
+const juegoServicio = new JuegoServicio(new JuegoRepositorioMongo());
+app.use('/api/juegos', crearRouterJuegos(juegoServicio, proteger));
+
+// el servicio recibe sus repositorios ya creados.
+// necesita el de usuarios para revisar el saldo, y el correo del admin para saber quien ve todas
+const usuarioRepositorio = new UsuarioRepositorio();
+const apuestaService = new ApuestaService(new ApuestaRepositorioMongo(), usuarioRepositorio, process.env.ADMIN_EMAIL);
+// todo lo que llega a /api/apuestas pasa primero por el token: sin token valido responde 401
+app.use('/api/apuestas', proteger, crearRutasApuestas(apuestaService));
+
+app.use(rutaNoEncontrada); // 4: si ninguna ruta respondio: 404 propio
+app.use(manejadorErrores); // 5: siempre al final: traduce cualquier error a { error }
 
 module.exports = app;
