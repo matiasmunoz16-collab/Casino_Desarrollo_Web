@@ -33,7 +33,7 @@ Para comprobar que la API está funcionando se puede entrar a http://34.234.232.
 Con el jugador se puede probar el bono, la ruleta, el blackjack, el historial y el ranking. Con el administrador se entra al panel de admin. También se puede crear una cuenta nueva desde "Registrar cuenta"; las cuentas nuevas parten con 0 créditos y pueden reclamar el bono de 1000 créditos una sola vez.
 
 ## Video de presentación
-[Video de la Entrega 3](Link del video)
+[Video de la Entrega 3](https://youtu.be/uR8XYKUKdgc)
 
 ## Tecnologías
 * Frontend: HTML, CSS, JavaScript, Alpine.js y Service Worker (PWA)
