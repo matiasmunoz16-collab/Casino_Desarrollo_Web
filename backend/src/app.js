@@ -3,7 +3,7 @@ const logger = require('./middlewares/logger');
 const rutaNoEncontrada = require('./middlewares/rutaNoEncontrada');
 const manejadorErrores = require('./middlewares/manejadorErrores');
 const crearAutenticar = require('./middlewares/autenticar'); // middleware del token de matias
-
+const crearSoloAdmin = require('./middlewares/soloAdmin'); // solo deja pasar al administrador
 const JuegoRepositorioMongo = require('./repositorios/juego_repositorio.mongo');
 const JuegoServicio = require('./servicios/juego_servicio');
 const crearRouterJuegos = require('./rutas/juego_rutas');
@@ -42,7 +42,8 @@ app.use('/api/usuarios', proteger, rutasUsuarios.usuarios(usuarioServicio));
 
 // juegos: repositorio hacia servicio hacia el router
 const juegoServicio = new JuegoServicio(new JuegoRepositorioMongo());
-app.use('/api/juegos', crearRouterJuegos(juegoServicio, proteger));
+const soloAdmin = crearSoloAdmin(usuarioRepositorio, process.env.ADMIN_EMAIL); // crear, editar y borrar juegos: solo el admin
+app.use('/api/juegos', crearRouterJuegos(juegoServicio, [proteger, soloAdmin]));
 
 // necesita el de usuarios para revisar el saldo, y el correo del admin para saber quien ve todas
 const apuestaService = new ApuestaService(new ApuestaRepositorioMongo(), usuarioRepositorio, process.env.ADMIN_EMAIL);
