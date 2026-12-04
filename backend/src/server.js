@@ -2,7 +2,7 @@ const path = require('path');
 require('dotenv').config({ path: path.join(__dirname, '..', '.env') }); // lee backend/.env sin importar desde que carpeta se ejecute
 
 const { validarEntorno } = require('./config/entorno');
-const { conectarBaseDatos } = require('./config/baseDatos');
+const { conectarBaseDatos } = require('./repositorios/conexion_mongo');
 const app = require('./app');
 
 async function iniciar() {

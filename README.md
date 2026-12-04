@@ -33,7 +33,7 @@ Para comprobar que la API está funcionando se puede entrar a http://34.234.232.
 Con el jugador se puede probar el bono, la ruleta, el blackjack, el historial y el ranking. Con el administrador se entra al panel de admin. También se puede crear una cuenta nueva desde "Registrar cuenta"; las cuentas nuevas parten con 0 créditos y pueden reclamar el bono de 1000 créditos una sola vez.
 
 ## Video de presentación
-[Video de la Entrega 3](PEGAR_AQUI_EL_LINK_DEL_VIDEO)
+[Video de la Entrega 3](Link del video)
 
 ## Tecnologías
 * Frontend: HTML, CSS, JavaScript, Alpine.js y Service Worker (PWA)
@@ -101,11 +101,11 @@ Casino_Desarrollo_Web/
     src/
       server.js
       app.js
-      config/        entorno.js, baseDatos.js
+      config/        entorno.js
       errores/       ErrorApi.js
       middlewares/   logger.js, autenticar.js, soloAdmin.js, rutaNoEncontrada.js, manejadorErrores.js
       modelos/       usuario_model.js, juego_modelo.js, apuesta_modelo.js
-      repositorios/  usuario_repositorio.js, juego_repositorio.mongo.js, apuesta_repositorio.mongo.js
+      repositorios/  conexion_mongo.js, usuario_repositorio.js, juego_repositorio.mongo.js, apuesta_repositorio.mongo.js
       servicios/     usuarios_servicio.js, juego_servicio.js, apuesta_servicio.js
       rutas/         usuarios_rutas.js, juego_rutas.js, apuestas.rutas.js
 ```
@@ -178,12 +178,12 @@ Todas necesitan token y cada usuario solo puede ver o cambiar su propia cuenta.
 | DELETE | /api/usuarios/:id | - | 204 sin cuerpo | 403, 404 |
 
 ### Juegos
-Ver los juegos no necesita token. Crear, editar y borrar solo lo puede hacer el administrador (la cuenta con el correo de `ADMIN_EMAIL`); si lo intenta otro usuario responde 403 "Solo el administrador puede modificar los juegos.".
+Todas necesitan token. Ver los juegos lo puede hacer cualquier usuario con sesión, pero crear, editar y borrar solo lo puede hacer el administrador (la cuenta con el correo de `ADMIN_EMAIL`); si lo intenta otro usuario responde 403 "Solo el administrador puede modificar los juegos.".
 
 | Método | Ruta | Token | Cuerpo | Respuesta correcta | Errores |
 | --- | --- | --- | --- | --- | --- |
-| GET | /api/juegos | No | - | 200 con la lista de juegos | - |
-| GET | /api/juegos/:id | No | - | 200 con el juego | 400 id inválido, 404 no existe |
+| GET | /api/juegos | Sí | - | 200 con la lista de juegos | 401 |
+| GET | /api/juegos/:id | Sí | - | 200 con el juego | 400 id inválido, 404 no existe |
 | POST | /api/juegos | Sí (admin) | `{ nombre, tipo, descripcion, imagen, apuestaMin, apuestaMax, estado }` | 201 con el juego y la cabecera Location | 400 datos inválidos (por ejemplo apuestaMax menor o igual a apuestaMin), 403, 409 nombre repetido |
 | PUT | /api/juegos/:id | Sí (admin) | El juego completo | 200 con el juego reemplazado | 400, 403, 404, 409 |
 | PATCH | /api/juegos/:id | Sí (admin) | Solo lo que se quiere cambiar, por ejemplo `{ "estado": "inactivo" }` | 200 con el juego actualizado | 400, 403, 404, 409 |
@@ -229,7 +229,7 @@ curl -i http://34.234.232.163/api/apuestas
 ## Seguridad
 * Las contraseñas se guardan con hash de bcrypt (12 rondas, con sal) y el hash nunca sale en las respuestas.
 * El token JWT se firma con `JWT_SECRET`, que está en las variables de entorno, y vence en 1 hora. Dentro solo lleva el id del usuario.
-* El middleware `autenticar` lee el token de la cabecera Authorization. Si no viene, está malo o vencido, responde 401; si está bien, deja el usuario en `req.usuario`. Protege todas las rutas de datos menos `/api/auth`, `/api/salud` y ver los juegos.
+* El middleware `autenticar` lee el token de la cabecera Authorization. Si no viene, está malo o vencido, responde 401; si está bien, deja el usuario en `req.usuario`. Protege todas las rutas de datos (usuarios, juegos y apuestas); solo `/api/auth` y `/api/salud` son públicas.
 * El id del usuario siempre sale del token. Por eso nadie puede ver ni cambiar apuestas o cuentas de otros: si lo intenta, responde 403.
 * El administrador se reconoce por su correo, que tiene que ser igual a `ADMIN_EMAIL`. Puede ver todas las apuestas y es el único que puede crear, editar y borrar juegos (eso lo revisa el middleware `soloAdmin`).
 * Los créditos los calcula el servidor. El navegador nunca manda el saldo: cuando se guarda una apuesta, el servidor le suma la ganancia y le resta el monto al usuario con `$inc`, y la consulta no deja que el saldo quede negativo.
