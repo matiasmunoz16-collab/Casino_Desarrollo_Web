@@ -66,4 +66,4 @@ class Usuarios {
 
 }
 
-GPUShaderModule.exports = Usuarios;
+module.exports = Usuarios;
