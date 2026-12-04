@@ -43,7 +43,7 @@ app.use('/api/usuarios', proteger, rutasUsuarios.usuarios(usuarioServicio));
 // juegos: repositorio hacia servicio hacia el router
 const juegoServicio = new JuegoServicio(new JuegoRepositorioMongo());
 const soloAdmin = crearSoloAdmin(usuarioRepositorio, process.env.ADMIN_EMAIL); // crear, editar y borrar juegos: solo el admin
-app.use('/api/juegos', crearRouterJuegos(juegoServicio, [proteger, soloAdmin]));
+app.use('/api/juegos', proteger, crearRouterJuegos(juegoServicio, soloAdmin)); // todo juegos exige token; crear, editar y borrar ademas exigen ser admin
 
 // necesita el de usuarios para revisar el saldo, y el correo del admin para saber quien ve todas
 const apuestaService = new ApuestaService(new ApuestaRepositorioMongo(), usuarioRepositorio, process.env.ADMIN_EMAIL);
@@ -51,6 +51,6 @@ const apuestaService = new ApuestaService(new ApuestaRepositorioMongo(), usuario
 app.use('/api/apuestas', proteger, crearRutasApuestas(apuestaService));
 
 app.use(rutaNoEncontrada); // 4: si ninguna ruta respondio: 404 propio
-app.use(manejadorErrores); // 5: siempre al final: traduce cualquier error a { error }
+app.use(manejadorErrores); // 5: siempre al final: traduce cualquier error a {error}
 
 module.exports = app;
