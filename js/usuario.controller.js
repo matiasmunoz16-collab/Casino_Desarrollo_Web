@@ -4,6 +4,7 @@ document.addEventListener('alpine:init', () => {
         ranking: [],
         errorGeneral: '',
         mensajeExito: '',
+        vistaLogin: true, 
         datosRegistro: {nombre: '', email: '' , password: '', confirmar: '' },
         datosLogin: {identificador: '', password: '' },
 
@@ -59,6 +60,39 @@ document.addEventListener('alpine:init', () => {
             await window.usuarioService.cerrarSesion();
             this.sesionActiva = null;
             window.location.href = 'index.html';
+        },
+
+        cambiarModo() {
+            this.vistaLogin = !this.vistaLogin;
+            this.errorGeneral = '';
+        },
+        
+        enviarFormulario() {
+            if (this.vistaLogin) {
+            this.iniciarSesion();
+        } else {
+            this.registrarse();
         }
+        },
+
+        tituloFormulario() {
+            return this.vistaLogin ? 'Iniciar Sesión' : 'Crear Cuenta';
+        },
+
+        textoBoton() {
+            return this.vistaLogin ? 'Ingresar' : 'Crear Cuenta';
+        },
+
+        puesto(index) {
+            return '#' + (index + 1);
+        },
+
+        formatoCreditos(monto) {
+            return '$' + Number(monto ?? 0).toLocaleString('es-CL');
+        },
+
+        nombreJugador() {
+            return this.sesionActiva ? this.sesionActiva.nombre : 'Jugador';
+        },
     }));
 });
